@@ -1,0 +1,44 @@
+HERTZBREAK
+
+Static has taken the dish. Survive six minutes, then defeat Dead Air to win.
+Your weapons fire on their own, so all you do is move.
+
+RUNNING IT
+This is a static game with no build step. Serve this folder with any static
+web server and open index.html.
+
+CONTROLS
+Move            WASD, arrow keys, hold the mouse button, or drag on a touch screen
+Pick a card     1, 2, 3, arrow keys and Enter, click, or tap
+Reroll cards    R (needs the Retune upgrade)
+Pause           P or Esc
+Mute            M
+
+HOW A RUN WORKS
+- Collect the gems that enemies drop to level up, then pick one of three cards.
+- You can hold four weapons and four mods.
+- The seven weapons sit on a dial. Raise two neighbours to level 3 and a
+  Resonance card can appear that joins them.
+- A level 5 weapon goes into Overdrive once its matching mod reaches level 2.
+- Bosses arrive at 1:30, 3:30 and 6:00. Defeating the last one wins the run.
+- Watts earned in every run buy permanent upgrades in the Workshop.
+- Winning opens the next Band, which is harder and pays more.
+
+FILES
+index.html        Page and screens
+style.css         Layout for every screen size
+sandbox-shim.js   Keeps saving safe when storage is blocked. Loads first.
+js/data.js        Weapons, mods, enemies, waves and prices
+js/sim.js         Game rules, with no drawing or page access
+js/render.js      Canvas drawing
+js/icons.js       Weapon and mod icons
+js/ui.js          HUD and menus
+js/audio.js       Synthesized sound and music
+js/input.js       Keys, touch stick and mouse
+js/ads.js         Ad breaks requested from the host page
+js/save.js        Saved progress
+js/main.js        Game flow
+playdesk.json     Listing details
+
+Original game. Copyright (c) 2026 Serious014i. All rights reserved.
+See LICENSE.

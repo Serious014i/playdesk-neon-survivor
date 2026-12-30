@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a090f">
+  <title>Hertzbreak</title>
+  <meta name="description" content="Survive the static for six minutes, build a loadout that resonates, and shut down Dead Air.">
+  <link rel="icon" href="./thumbnail.png">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./sandbox-shim.js"></script>
+</head>
+<body>
+  <canvas id="stage" aria-label="Game arena"></canvas>
+  <div id="danger" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="stick" aria-hidden="true"><div id="stick-knob"></div></div>
+
+  <div id="hud" hidden>
+    <div id="xp" aria-hidden="true"><div id="xp-fill"></div></div>
+    <div class="hud-left">
+      <div class="hud-level">Level <b id="hud-level">1</b></div>
+      <div id="hud-build"></div>
+    </div>
+    <div class="hud-mid">
+      <div id="hud-time">6:00</div>
+      <div id="hud-goal">until Dead Air</div>
+      <div id="boss" hidden>
+        <div id="boss-name"></div>
+        <div id="boss-bar"><div id="boss-fill"></div></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-score">
+        <b id="hud-score">0</b>
+        <span id="hud-kills">0 down</span>
+      </div>
+    </div>
+    <div id="combo" aria-hidden="true"></div>
+    <div id="banner" role="status"></div>
+    <div id="hint" role="status"></div>
+  </div>
+
+  <div id="corner">
+    <button id="btn-info" class="round" type="button" aria-label="About this game">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7.2v.1"/><circle cx="12" cy="12" r="9.2"/></svg>
+    </button>
+    <button id="btn-mute" class="round" type="button" aria-label="Mute sound" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l5 4v-13l-5 4z"/><path class="wave-on" d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/><path class="wave-off" d="M16.4 9.6l4.8 4.8M21.2 9.6l-4.8 4.8"/></svg>
+    </button>
+    <button id="btn-pause" class="round" type="button" aria-label="Pause" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg>
+    </button>
+  </div>
+
+  <section id="title" class="screen" aria-label="Title">
+    <div class="title-mark">
+      <svg id="logo" viewBox="-12 -12 278 182" role="img" aria-label="Hertzbreak">
+        <g class="logo-top">
+          <path d="M0 0V60M36 0V60M0 30H36"/>
+          <path d="M88 0H54V60H88M54 30H80"/>
+          <path d="M108 60V0H130Q144 0 144 15Q144 30 130 30H108M127 30L144 60"/>
+          <path d="M160 0H200M180 0V60"/>
+          <path d="M216 0H252L216 60H254"/>
+        </g>
+        <path class="logo-wave" d="M-6 79H70L80 70L90 90L102 62L114 98L126 66L136 88L146 79H260"/>
+        <g class="logo-low" transform="translate(0 98)">
+          <path d="M0 0V60H22Q36 60 36 45Q36 30 22 30H0M22 30Q33 30 33 15Q33 0 20 0H0"/>
+          <path d="M54 60V0H76Q90 0 90 15Q90 30 76 30H54M73 30L90 60"/>
+          <path d="M142 0H108V60H142M108 30H134"/>
+          <path d="M160 60L180 0L200 60M167 39H193"/>
+          <path d="M218 0V60M252 0L218 34M229 24L254 60"/>
+        </g>
+      </svg>
+      <p class="tagline">Hold the channel for six minutes, then shut down Dead Air.</p>
+    </div>
+    <div class="title-side">
+      <button id="btn-play" class="primary big" type="button">Play</button>
+      <div id="band-row" class="stepper" hidden>
+        <button id="band-down" type="button" aria-label="Easier band">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>
+        </button>
+        <span id="band-name">Band I</span>
+        <button id="band-up" type="button" aria-label="Harder band">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <button id="btn-shop" class="plain" type="button">Workshop <span id="title-watts" class="watts"></span></button>
+      <p id="title-best"></p>
+    </div>
+  </section>
+
+  <section id="cards" class="screen dim" role="dialog" aria-modal="true" aria-labelledby="cards-title" hidden>
+    <h2 id="cards-title">Level up</h2>
+    <div id="card-list"></div>
+    <div class="row">
+      <button id="btn-reroll" class="plain small" type="button">Reroll</button>
+      <span id="cards-keys">Press 1, 2 or 3</span>
+    </div>
+  </section>
+
+  <section id="pause" class="screen dim" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+    <div class="panel pause-panel">
+      <div class="pause-build">
+        <canvas id="dial" aria-hidden="true"></canvas>
+        <p id="dial-text"></p>
+      </div>
+      <div class="pause-side">
+        <h2 id="pause-title">Paused</h2>
+        <button id="btn-resume" class="primary" type="button">Resume</button>
+        <button id="btn-restart" class="plain" type="button">Restart run</button>
+        <button id="btn-quit" class="plain" type="button">Quit to title</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="shop" class="screen solid" role="dialog" aria-modal="true" aria-labelledby="shop-title" hidden>
+    <div class="panel shop-panel">
+      <header class="panel-head">
+        <h2 id="shop-title">Workshop</h2>
+        <span id="shop-watts" class="watts"></span>
+        <button id="btn-shop-close" class="round" type="button" aria-label="Close workshop">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+        </button>
+      </header>
+      <div class="scroll" tabindex="-1">
+        <h3>Starting weapon</h3>
+        <div id="starter-list"></div>
+        <p id="starter-text"></p>
+        <h3>Permanent upgrades</h3>
+        <div id="meta-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="info" class="screen solid" role="dialog" aria-modal="true" aria-labelledby="info-title" hidden>
+    <div class="panel info-panel">
+      <header class="panel-head">
+        <h2 id="info-title">Hertzbreak</h2>
+        <button id="btn-info-close" class="round" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+        </button>
+      </header>
+      <div class="scroll" tabindex="-1">
+        <p>Static has taken the dish. Survive six minutes, then defeat Dead Air to win. Your weapons fire on their own, so all you do is move.</p>
+        <h3>Controls</h3>
+        <p>Move with WASD, the arrow keys, or by holding the mouse button. On a touch screen, drag anywhere. Pick cards with 1, 2, 3, the arrow keys and Enter, a click, or a tap. R rerolls, P or Esc pauses, M mutes.</p>
+        <h3>Resonance</h3>
+        <p>The seven weapons sit on a dial. Raise two neighbours to level 3 and a Resonance card can appear that joins them.</p>
+        <h3>Overdrive</h3>
+        <p>A level 5 weapon goes into Overdrive once its matching mod reaches level 2. Cards name the mod they need.</p>
+        <h3>Credits</h3>
+        <p>Original game. Copyright (c) 2026 Serious014i. All rights reserved. All graphics are drawn in code and all sound is synthesized live.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="over" class="screen dim" role="dialog" aria-modal="true" aria-labelledby="over-title" hidden>
+    <div class="panel over-panel">
+      <div class="over-main">
+        <h2 id="over-title">Signal lost</h2>
+        <p id="over-sub"></p>
+        <dl id="over-stats"></dl>
+      </div>
+      <div class="over-side">
+        <p id="over-watts" class="watts"></p>
+        <button id="btn-revive" class="offer" type="button"></button>
+        <button id="btn-double" class="offer" type="button"></button>
+        <button id="btn-again" class="primary" type="button">Play again</button>
+        <div class="row tight">
+          <button id="btn-over-shop" class="plain" type="button">Workshop</button>
+          <button id="btn-over-title" class="plain" type="button">Title</button>
+        </div>
+        <button id="btn-overtime" class="plain" type="button">Continue into overtime</button>
+        <p id="over-note" role="status"></p>
+      </div>
+      <div id="over-damage"></div>
+    </div>
+  </section>
+
+  <section id="adwait" class="screen dim" role="alertdialog" aria-modal="true" aria-labelledby="ad-title" hidden>
+    <div class="panel ad-panel">
+      <h2 id="ad-title">Ad break</h2>
+      <p>The game carries on when the ad finishes.</p>
+      <button id="btn-ad-skip" class="plain" type="button" hidden>Continue without it</button>
+    </div>
+  </section>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/sim.js"></script>
+  <script src="./js/icons.js"></script>
+  <script src="./js/render.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/save.js"></script>
+  <script src="./js/ads.js"></script>
+  <script src="./js/input.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>
